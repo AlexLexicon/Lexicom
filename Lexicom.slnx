@@ -65,6 +65,7 @@
     <Project Path="Lexicom.Cryptography.For.Blazor.WebAssembly/Lexicom.Cryptography.For.Blazor.WebAssembly.csproj" />
     <Project Path="Lexicom.Cryptography.For.ConsoleApp/Lexicom.Cryptography.For.ConsoleApp.csproj" />
     <Project Path="Lexicom.Cryptography.For.Maui.Blazor.Hybrid/Lexicom.Cryptography.For.Maui.Blazor.Hybrid.csproj" />
+    <Project Path="Lexicom.Cryptography.For.Maui/Lexicom.Cryptography.For.Maui.csproj" />
     <Project Path="Lexicom.Cryptography.For.Testing/Lexicom.Cryptography.For.Testing.csproj" />
     <Project Path="Lexicom.Cryptography.For.Wpf/Lexicom.Cryptography.For.Wpf.csproj" />
     <Project Path="Lexicom.Cryptography/Lexicom.Cryptography.csproj" />
@@ -79,6 +80,7 @@
     <Project Path="Lexicom.DependencyInjection.Primitives.For.Blazor.WebAssembly/Lexicom.DependencyInjection.Primitives.For.Blazor.WebAssembly.csproj" />
     <Project Path="Lexicom.DependencyInjection.Primitives.For.ConsoleApp/Lexicom.DependencyInjection.Primitives.For.ConsoleApp.csproj" />
     <Project Path="Lexicom.DependencyInjection.Primitives.For.Maui.Blazor.Hybrid/Lexicom.DependencyInjection.Primitives.For.Maui.Blazor.Hybrid.csproj" />
+    <Project Path="Lexicom.DependencyInjection.Primitives.For.Maui/Lexicom.DependencyInjection.Primitives.For.Maui.csproj" />
     <Project Path="Lexicom.DependencyInjection.Primitives.For.Testing/Lexicom.DependencyInjection.Primitives.For.Testing.csproj" />
     <Project Path="Lexicom.DependencyInjection.Primitives.For.Wpf/Lexicom.DependencyInjection.Primitives.For.Wpf.csproj" />
     <Project Path="Lexicom.DependencyInjection.Primitives/Lexicom.DependencyInjection.Primitives.csproj" />
@@ -139,6 +141,7 @@
   <Folder Name="/Mvvm/">
     <Project Path="Lexicom.Mvvm.For.Blazor.WebAssembly/Lexicom.Mvvm.For.Blazor.WebAssembly.csproj" />
     <Project Path="Lexicom.Mvvm.For.Maui.Blazor.Hybrid/Lexicom.Mvvm.For.Maui.Blazor.Hybrid.csproj" />
+    <Project Path="Lexicom.Mvvm.For.Maui/Lexicom.Mvvm.For.Maui.csproj" />
     <Project Path="Lexicom.Mvvm.For.Testing/Lexicom.Mvvm.For.Testing.csproj" Id="86cdb25d-c223-49c7-ad42-cb9cf4bfae45" />
     <Project Path="Lexicom.Mvvm.For.Wpf/Lexicom.Mvvm.For.Wpf.csproj" />
     <Project Path="Lexicom.Mvvm/Lexicom.Mvvm.csproj" />
@@ -165,6 +168,7 @@
     <Project Path="Lexicom.Supports.Blazor.WebAssembly/Lexicom.Supports.Blazor.WebAssembly.csproj" />
     <Project Path="Lexicom.Supports.ConsoleApp/Lexicom.Supports.ConsoleApp.csproj" />
     <Project Path="Lexicom.Supports.Maui.Blazor.Hybrid/Lexicom.Supports.Maui.Blazor.Hybrid.csproj" />
+    <Project Path="Lexicom.Supports.Maui/Lexicom.Supports.Maui.csproj" />
     <Project Path="Lexicom.Supports.Testing/Lexicom.Supports.Testing.csproj" Id="2decdf37-bce7-48f8-9ea3-aee5f65a227c" />
     <Project Path="Lexicom.Supports.Wpf/Lexicom.Supports.Wpf.csproj" />
   </Folder>
@@ -183,6 +187,7 @@
     <Project Path="Lexicom.Validation.For.Blazor.WebAssembly/Lexicom.Validation.For.Blazor.WebAssembly.csproj" />
     <Project Path="Lexicom.Validation.For.ConsoleApp/Lexicom.Validation.For.ConsoleApp.csproj" />
     <Project Path="Lexicom.Validation.For.Maui.Blazor.Hybrid/Lexicom.Validation.For.Maui.Blazor.Hybrid.csproj" />
+    <Project Path="Lexicom.Validation.For.Maui/Lexicom.Validation.For.Maui.csproj" />
     <Project Path="Lexicom.Validation.For.Testing/Lexicom.Validation.For.Testing.csproj" Id="94cf0e14-116c-4d81-ba69-61c18b275b4c" />
     <Project Path="Lexicom.Validation.For.Wpf/Lexicom.Validation.For.Wpf.csproj" />
     <Project Path="Lexicom.Validation.Options/Lexicom.Validation.Options.csproj" />
