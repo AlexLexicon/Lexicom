@@ -3,9 +3,9 @@ name: .net10 Build and Publish
 on:
   workflow_dispatch:
   push:
-    branches: [ master ]
+    branches: [ dotnet10 ]
   pull_request:
-    branches: [ master ]
+    branches: [ dotnet10 ]
     
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
