@@ -29,7 +29,7 @@ public class BaseWpfDispatcherOperation<TDispatcherOperation> : IDispatcherOpera
         get => _dispatcherOperation.Priority.ToAbstraction();
         set => _dispatcherOperation.Priority = value.ToConcrete();
     }
-    public IDispatcher Dispatcher => new WpfDispatcher(_dispatcherOperation.Dispatcher);
+    public IDispatcher Dispatcher => field ??= new WpfDispatcher(_dispatcherOperation.Dispatcher);
     public OperationStatus Status => _dispatcherOperation.Status.ToAbstraction();
 
     public bool Abort() => _dispatcherOperation.Abort();
