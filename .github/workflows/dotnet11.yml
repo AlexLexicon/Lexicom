@@ -1,0 +1,42 @@
+name: .net11 Build and Publish
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+    
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+
+    runs-on: windows-latest
+
+    steps:          
+    - uses: actions/checkout@v6
+    
+    - name: install .net11
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 11.x
+
+    - name: dotnet restore
+      run: |
+        dotnet workload restore
+        dotnet restore
+
+    - name: dotnet build
+      run: dotnet build --configuration Release --no-restore /p:VersionPrefix=11.0.$env:GITHUB_RUN_NUMBER
+
+    - name: dotnet test
+      #the .net11 sdk tries to pick a device for every android/ios project when testing a whole solution
+      #(and fails on ci) so the built test assemblies are run directly instead.
+      run: dotnet test --test-modules "**/bin/Release/**/*Tests.For.*.dll"
+
+    - name: dotnet push
+      if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+      run: dotnet nuget push */**/*.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{ secrets.NUGET_API_KEY }}

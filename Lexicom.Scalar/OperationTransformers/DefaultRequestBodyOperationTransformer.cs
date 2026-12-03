@@ -32,7 +32,10 @@ public class DefaultRequestBodyOperationTransformer : IOpenApiOperationTransform
 
                 try
                 {
-                    operation.RequestBody.Content[MediaTypeNames.Application.Json].Example = JsonNode.Parse(json);
+                    if (operation.RequestBody.Content[MediaTypeNames.Application.Json] is OpenApiMediaType mediaType)
+                    {
+                        mediaType.Example = JsonNode.Parse(json);
+                    }
                 }
                 catch (Exception e)
                 {

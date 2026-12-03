@@ -3,9 +3,9 @@ name: .net10 Build and Publish
 on:
   workflow_dispatch:
   push:
-    branches: [ master ]
+    branches: [ dotnet10 ]
   pull_request:
-    branches: [ master ]
+    branches: [ dotnet10 ]
     
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -36,5 +36,5 @@ jobs:
       run: dotnet test --no-build --configuration Release --verbosity normal
 
     - name: dotnet push
-      if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+      if: github.event_name == 'push' && github.ref == 'refs/heads/dotnet10'
       run: dotnet nuget push */**/*.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{ secrets.NUGET_API_KEY }}
