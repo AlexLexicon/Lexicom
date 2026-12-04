@@ -34,6 +34,13 @@
      title, relative time, and run number beneath the collection header.
      Pass null to skip Actions tracking for a collection.
 
+     The workflowFile may contain one * wildcard (e.g. 'dotnet*.yml'):
+     the dashboard lists the repo's active workflows (at most once an
+     hour, cached in localStorage) and tracks the one whose wildcard
+     matches the highest number, so adding dotnet12.yml is picked up
+     without editing this page. Pass major as null to take the major
+     version from that number as well (dotnet12.yml ⇒ 12.minor.run).
+
      major and minor are the version prefix the workflow publishes
      packages under. They're combined with the latest successful run's
      GITHUB_RUN_NUMBER to compute the expected version (e.g. major=1
@@ -1089,9 +1096,17 @@
             // expected version ({major}.{minor}.{run_number}) — packages
             // whose patch is below that show as stale even when they're all
             // on the same prior version. Required only if workflowFile is set.
+            //
+            // `workflowFile` may contain one `*` wildcard (e.g. 'dotnet*.yml').
+            // The repo's active workflows are then listed and the one whose
+            // wildcard matches the highest number is tracked (dotnet11.yml
+            // beats dotnet10.yml). Pass `major` as null to take the major
+            // version from that number too (dotnet11.yml ⇒ 11).
             constructor(name, workflowFile, major, minor, sections) {
                 this.name = name;
                 this.workflowFile = workflowFile || null;
+                this.workflowPattern = (workflowFile && workflowFile.includes('*')) ? workflowFile : null;
+                this.majorFromWorkflow = this.workflowPattern != null && major == null;
                 this.major = (major != null) ? Number(major) : null;
                 this.minor = (minor != null) ? Number(minor) : null;
                 this.sections = sections;
@@ -1138,7 +1153,7 @@
 
 
             packages: [
-                new Collection('Lexicom', "dotnet11.yml", 11, 0, [
+                new Collection('Lexicom', "dotnet*.yml", null, 0, [
                     new Section('AspNetCore.Controllers', [
                         'Lexicom.AspNetCore.Controllers.Amenities',
                         'Lexicom.AspNetCore.Controllers.Contracts',
@@ -1299,7 +1314,7 @@
                     ]),
                 ]),
 
-                new Collection('Lexicom.Concentrate', "dotnet10.yml", 10, 0, [
+                new Collection('Lexicom.Concentrate', "dotnet*.yml", null, 0, [
                     new Section('Blazor.WebAssembly', [
                         'Lexicom.Concentrate.Blazor.WebAssembly.Amenities',
                         'Lexicom.Concentrate.Blazor.WebAssembly.Amenities.Abstractions',
@@ -2290,8 +2305,142 @@
             return Date.now() + 60 * 60 * 1000;
         }
 
-        async function fetchLatestRun(collection) {
+        // -------------------------------------------------------------------
+        // Workflow auto-detection for wildcard workflowFile patterns
+        // -------------------------------------------------------------------
+        // collectionName -> { pattern, file, number, checkedAt }. Persisted so
+        // a page load reuses the last answer instead of spending a request.
+        const WORKFLOW_RESOLVE_KEY = 'lexicom.workflowResolve.v1';
+        const WORKFLOW_RESOLVE_TTL_MS = 60 * 60 * 1000;
+        let workflowResolveCache = {};
+
+        function loadWorkflowResolveCache() {
+            try {
+                workflowResolveCache = JSON.parse(localStorage.getItem(WORKFLOW_RESOLVE_KEY) || '{}') || {};
+            } catch (e) { workflowResolveCache = {}; }
+            for (const c of CONFIG.packages) {
+                const cached = workflowResolveCache[c.name];
+                if (c.workflowPattern && cached && cached.pattern === c.workflowPattern) {
+                    applyResolvedWorkflow(c, cached);
+                }
+            }
+        }
+
+        function saveWorkflowResolveCache() {
+            try {
+                localStorage.setItem(WORKFLOW_RESOLVE_KEY, JSON.stringify(workflowResolveCache));
+            } catch (e) { /* ignore */ }
+        }
+
+        function applyResolvedWorkflow(collection, resolved) {
+            collection.workflowFile = resolved.file;
+            if (collection.majorFromWorkflow) collection.major = resolved.number;
+        }
+
+        function workflowResolveDue(collection) {
+            if (!collection.workflowPattern) return false;
+            const cached = workflowResolveCache[collection.name];
+            return !cached
+                || cached.pattern !== collection.workflowPattern
+                || Date.now() - cached.checkedAt >= WORKFLOW_RESOLVE_TTL_MS;
+        }
+
+        // 'dotnet*.yml' -> /^dotnet(\d+)\.yml$/
+        function workflowPatternRegex(pattern) {
+            const [before, after] = pattern.split('*', 2);
+            const esc = s => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+            return new RegExp(`^${esc(before)}(\\d+)${esc(after || '')}$`);
+        }
+
+        // Picks the highest-numbered active workflow matching the collection's
+        // pattern. Returns false when there's nothing to track yet (error or
+        // rate limit recorded in actionsStore); a stale cached answer is kept
+        // if the lookup fails.
+        async function resolveWorkflowFile(collection, force) {
+            if (!collection.workflowPattern) return true;
+            const cached = workflowResolveCache[collection.name];
+            const usable = cached && cached.pattern === collection.workflowPattern ? cached : null;
+            if (!force && !workflowResolveDue(collection)) return true;
+
+            const stored = actionsStore.get(collection.name) || {};
+            const url = `https://api.github.com/repos/AlexLexicon/${encodeURIComponent(collection.name)}` +
+                `/actions/workflows?per_page=100`;
+            let res;
+            try {
+                res = await fetch(url, { headers: githubHeaders(null) });
+            } catch (e) {
+                console.log(`[actions] ${collection.name}/workflows → network error: ${e.message}`);
+                if (usable) return true;
+                actionsStore.set(collection.name, {
+                    ...stored,
+                    status: 'error',
+                    errorDetail: `network: ${e.message}`,
+                    errorBody: `Fetch failed for ${url}\n\n${e.stack || e.message || String(e)}`,
+                });
+                return false;
+            }
+
+            logRateLimit(`${collection.name}/workflows`, res);
+            recordQuota(res);
+
+            if (res.status === 403 || res.status === 429) {
+                actionsRateLimitedUntil = Math.max(actionsRateLimitedUntil, rateLimitedUntilFromHeaders(res));
+                actionsStore.set(collection.name, { ...stored, status: 'ratelimited' });
+                return false;
+            }
+
+            let body = '';
+            let best = null;
+            if (res.ok) {
+                const data = await res.json();
+                const regex = workflowPatternRegex(collection.workflowPattern);
+                for (const wf of data.workflows || []) {
+                    if (wf.state !== 'active') continue;
+                    const file = (wf.path || '').split('/').pop();
+                    const m = regex.exec(file);
+                    if (!m) continue;
+                    const number = parseInt(m[1], 10);
+                    if (!best || number > best.number) best = { file, number };
+                }
+            } else {
+                try { body = await res.text(); } catch (e) { /* ignore */ }
+            }
+
+            if (!best) {
+                if (usable && !res.ok) return true;
+                const detail = res.ok
+                    ? `no active workflow in AlexLexicon/${collection.name} matches ${collection.workflowPattern}`
+                    : `HTTP ${res.status} listing workflows for AlexLexicon/${collection.name}`;
+                actionsStore.set(collection.name, {
+                    ...stored,
+                    status: 'error',
+                    errorDetail: detail,
+                    errorBody: `${url}\nHTTP ${res.status} ${res.statusText || ''}\n\n${body || detail}`,
+                });
+                return false;
+            }
+
+            // A different workflow's cached run state (and ETag) no longer applies.
+            if (usable && usable.file !== best.file) actionsStore.delete(collection.name);
+            if (!usable || usable.file !== best.file) {
+                console.log(`[actions] ${collection.name}: tracking ${best.file}`);
+            }
+            workflowResolveCache[collection.name] = {
+                pattern: collection.workflowPattern,
+                file: best.file,
+                number: best.number,
+                checkedAt: Date.now(),
+            };
+            saveWorkflowResolveCache();
+            applyResolvedWorkflow(collection, best);
+            return true;
+        }
+
+        async function fetchLatestRun(collection, force) {
             if (!collection.workflowFile) return;
+            if (!(await resolveWorkflowFile(collection, force))) return;
+            // Still a wildcard means nothing has resolved it yet.
+            if (collection.workflowFile.includes('*')) return;
             const stored = actionsStore.get(collection.name) || {};
             // Only revalidate against a real run snapshot. After an error or a
             // rate limit the stored status is transient, and a 304 would keep it
@@ -2340,6 +2489,12 @@
             if (!res.ok) {
                 let body = '';
                 try { body = await res.text(); } catch (e) { body = `(failed to read response body: ${e.message})`; }
+                // The detected workflow may have been deleted or renamed: look
+                // again on the next poll.
+                if (res.status === 404 && workflowResolveCache[collection.name]) {
+                    workflowResolveCache[collection.name].checkedAt = 0;
+                    saveWorkflowResolveCache();
+                }
                 const detail = res.status === 404
                     ? `404 — repo AlexLexicon/${collection.name} or workflow ${collection.workflowFile} not found`
                     : `HTTP ${res.status} ${res.statusText || ''}`.trim();
@@ -2688,7 +2843,7 @@
             // Any 403/429 in this round re-arms the backoff from GitHub's headers;
             // a clean round clears it.
             actionsRateLimitedUntil = 0;
-            await Promise.all(trackable.map(c => fetchLatestRun(c)));
+            await Promise.all(trackable.map(c => fetchLatestRun(c, force)));
             applyActionsStatusToUi();
             saveActionsCache();
         }
@@ -2704,12 +2859,14 @@
         }
 
         // Requests one poll spends: a runs lookup per tracked collection, plus
-        // a jobs lookup for each run currently in progress.
+        // a jobs lookup for each run currently in progress, plus a workflows
+        // listing for each wildcard collection whose detection is due.
         function actionsPollCost() {
             let cost = 0;
             for (const c of CONFIG.packages) {
                 if (!c.workflowFile) continue;
                 cost++;
+                if (workflowResolveDue(c)) cost++;
                 const s = actionsStore.get(c.name);
                 if (s && (s.status === 'in_progress' || s.status === 'queued')) cost++;
             }
@@ -2795,6 +2952,7 @@
         function startActionsPolling() {
             if (actionsPollTimer) clearTimeout(actionsPollTimer);
             loadActionsCache();
+            loadWorkflowResolveCache();
             // Render whatever we already cached so the bar isn't blank during the
             // first network round-trip.
             applyActionsStatusToUi();
