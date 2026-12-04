@@ -155,6 +155,7 @@
   <Folder Name="/Mvvm/Tests/">
     <Project Path="IntegrationTests.For.Lexicom.Mvvm.For.Testing/IntegrationTests.For.Lexicom.Mvvm.For.Testing.csproj" Id="97442a8f-1bad-4b1e-9020-fa8fc60ee0dd" />
     <Project Path="IntegrationTests.For.Lexicom.Mvvm/IntegrationTests.For.Lexicom.Mvvm.csproj" Id="174289c4-20f8-4898-bb3b-ea3c69461be9" />
+    <Project Path="UnitTests.For.Lexicom.Mvvm.For.Maui/UnitTests.For.Lexicom.Mvvm.For.Maui.csproj" />
   </Folder>
   <Folder Name="/Scalar/">
     <Project Path="Lexicom.Scalar.For.AspNetCore.Controllers/Lexicom.Scalar.For.AspNetCore.Controllers.csproj" />
