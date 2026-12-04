@@ -129,6 +129,7 @@
   <Folder Name="/Logging/">
     <Project Path="Lexicom.Logging.For.AspNetCore.Controllers/Lexicom.Logging.For.AspNetCore.Controllers.csproj" />
     <Project Path="Lexicom.Logging.For.ConsoleApp/Lexicom.Logging.For.ConsoleApp.csproj" />
+    <Project Path="Lexicom.Logging.For.Maui/Lexicom.Logging.For.Maui.csproj" />
     <Project Path="Lexicom.Logging.For.Wpf/Lexicom.Logging.For.Wpf.csproj" />
     <Project Path="Lexicom.Logging.Serilog.Sinks.AzureLogAnalytics/Lexicom.Logging.Serilog.Sinks.AzureLogAnalytics.csproj" />
     <Project Path="Lexicom.Logging/Lexicom.Logging.csproj" />
@@ -138,6 +139,10 @@
   </Folder>
   <Folder Name="/Maths/Tests/">
     <Project Path="UnitTests.For.Lexicom.Maths/UnitTests.For.Lexicom.Maths.csproj" />
+  </Folder>
+  <Folder Name="/Maui/">
+    <Project Path="Lexicom.Maui.Amenities.Abstractions/Lexicom.Maui.Amenities.Abstractions.csproj" />
+    <Project Path="Lexicom.Maui.Amenities/Lexicom.Maui.Amenities.csproj" />
   </Folder>
   <Folder Name="/Mvvm/">
     <Project Path="Lexicom.Mvvm.For.Blazor.WebAssembly/Lexicom.Mvvm.For.Blazor.WebAssembly.csproj" />

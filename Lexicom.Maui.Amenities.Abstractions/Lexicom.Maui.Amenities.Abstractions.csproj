@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+
+    <Description>Provides the abstractions for the Lexicom.Maui.Amenities package.</Description>
+    <PackageTags>maui</PackageTags>
+  </PropertyGroup>
+
+</Project>
