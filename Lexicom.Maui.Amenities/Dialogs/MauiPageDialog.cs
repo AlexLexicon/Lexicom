@@ -1,5 +1,4 @@
-﻿using Lexicom.Maui.Amenities.Dialogs.Extensions;
-using Lexicom.Maui.Amenities.Exceptions;
+﻿using Lexicom.Maui.Amenities.Exceptions;
 
 namespace Lexicom.Maui.Amenities.Dialogs;
 

@@ -1,6 +1,4 @@
-﻿using System.Net.Http.Json;
-
-namespace Lexicom.AspNetCore.Controllers.Contracts.Extensions;
+﻿namespace Lexicom.AspNetCore.Controllers.Contracts.Extensions;
 
 public static class HttpResponseMessageExtensions
 {
